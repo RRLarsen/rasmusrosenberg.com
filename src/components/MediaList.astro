@@ -28,7 +28,7 @@ const label = (n: number) => `Show more (${n})`;
           <div>
             <h3>{m.url ? <a href={m.url}><Emph text={m.title} /></a> : <Emph text={m.title} />}</h3>
             <p class="meta sans">{m.outlet}{m.date && `, ${formatDate(m.date)}`}</p>
-            {m.summary && <p class="summary">{m.summary}</p>}
+            {m.summary && <p class="summary"><Emph text={m.summary} /></p>}
           </div>
         </li>
       ))}
