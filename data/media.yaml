@@ -9,9 +9,10 @@
   outlet: Rorotoko.com
   date: 2025-09-17
   url: https://www.rorotoko.com/micro-interviews/20250915-larsen-rasmus-on-psychopathy-unmasked-1-1
-  summary: Psychopathy Unmasked is a book about “psychopaths.” But it’s not your ordinary
-    run-of-the-mill account that repeats the well-worn story of violent people naturally
-    disposed to wreak havoc in our society. Instead,...
+  summary: >-
+    In a short interview, Larsen introduces *Psychopathy Unmasked*, the first book to take a
+    sustained critical look at the science of psychopathy and at how the legal system has
+    used, and misused, the diagnosis.
   image: /images/media/psychopathy-unmasked.jpg
   tags:
     - psychopathy
@@ -33,9 +34,10 @@
   outlet: YouTube
   date: 2021-11-09
   url: https://www.youtube.com/watch?v=pDogs_Usmnw
-  summary: "BACKGROUND: The clinical construct of psychopathy refers to a personality
-    disorder characterized by various antisocial personality traits and behaviors. The
-    ..."
+  summary: >-
+    A video presentation of a systematic review of 25 years of meta-analyses, which found only
+    a limited link between Hare Psychopathy Checklist scores and criminal behaviour, and no
+    evidence that the scores predict untreatability or reflect an impaired conscience.
   image: /images/media/2021-the-hare-psychopathy-checklist-a-clinical-constr.jpg
 
 - id: 2026-uoft-magazine-can-a-test-tell
@@ -47,7 +49,7 @@
   url: https://magazine.utoronto.ca/research-ideas/psychopathy-test-canadian-courts/
   summary: >-
     A U of T study questions the reliability of a psychological assessment that has been
-    widely used in Canadian courtrooms
+    widely used in Canadian courtrooms.
   image: /images/media/2026-uoft-magazine-can-a-test-tell.jpg
   publication: psychopathy-unmasked
 
@@ -159,8 +161,9 @@
   outlet: "Daily Mail"
   url: https://www.dailymail.com/sciencetech/article-15858643/Psychopaths-dont-EXIST-Ted-Bundy.html
   summary: >-
-    Murderous psychopaths might make great movie villains, but research now suggests that
-    these emotionless killers simply don
+    The Daily Mail reports Larsen's argument that the classic psychopath does not exist: after
+    decades of research, the core claims about psychopaths have either been disproved or lack
+    good evidence.
   tags: [psychopathy]
   publication: psychopathy-unmasked
   image: /images/media/2026-daily-mail-psychopaths.jpg
@@ -173,9 +176,8 @@
   outlet: "The Times of India"
   url: https://timesofindia.indiatimes.com/blogs/toi-edit-page/no-country-for-chigurh-lecter/
   summary: >-
-    Norman Bates in Psycho, Hannibal Lecter in The Silence of the Lambs, Anton Chigurh in No
-    Country for Old Men. We owe our understanding and dread of ‘psychopaths’ to these bad
-    men. But Rasmus Rosenberg Larsen,...
+    An editorial in The Times of India discusses *Psychopathy Unmasked* and its argument that
+    psychopathy, as a disorder, does not exist.
   image: /images/media/2026-times-of-india-chigurh-lecter.jpg
   publication: psychopathy-unmasked
 
@@ -268,11 +270,10 @@
   date: 2026-02-06
   title: "Psychopathy test used in Canadian courts unreliable, prone to bias: Study"
   outlet: "U of T News"
-  url: https://www.utm.utoronto.ca/main-news/industrial-scale-misapplication-utm-research-questions-use-psych-assessments-courts
+  url: https://www.utoronto.ca/news/psychopathy-test-used-canadian-courts-unreliable-prone-bias-study
   summary: >-
-    A test often used to evaluate psychopathy in Canadian criminal cases is out of date and
-    unreliable, research from the University of Toronto Mississauga suggests, raising
-    questions about the validity of the tool.The study led by Rasmus…
+    A study led by Larsen of 3,315 Canadian court cases finds that the psychopathy test most
+    used in them is out of date, unreliable and prone to bias.
   image: /images/media/2026-uoft-news-psychopathy-test-unreliable.jpg
   tags: [psychopathy]
   publication: psychopathy-unmasked
@@ -285,9 +286,9 @@
   outlet: "UTM News"
   url: https://www.utm.utoronto.ca/main-news/industrial-scale-misapplication-utm-research-questions-use-psych-assessments-courts
   summary: >-
-    A test often used to evaluate psychopathy in Canadian criminal cases is out of date and
-    unreliable, research from the University of Toronto Mississauga suggests, raising
-    questions about the validity of the tool.The study led by Rasmus…
+    A study led by Larsen of 3,315 Canadian court cases finds that the use of psychopathy
+    assessments, mostly the Hare PCL-R, rose by 858 per cent between 2000 and 2013, and urges
+    courts to be cautious with them.
   image: /images/media/2026-utm-news-industrial-scale.jpg
   publication: psychopathy-unmasked
 
@@ -432,9 +433,9 @@
   outlet: "U of T News"
   url: https://www.utoronto.ca/news/outdated-understanding-psychopathy-impairs-treatment-contributes-stigma-u-t-researcher
   summary: >-
-    Psychopathy is one of the most widely recognized psychiatric diagnoses in popular
-    culture, but a University of Toronto researcher says it’s time to reconsider what we
-    think we know about the condition. “A lot of what people understand…
+    Larsen's analysis of decades of Canadian psychopathy research finds little scientific
+    evidence for commonly held theories of the condition, with consequences for treatment,
+    stigma and sentencing.
   image: /images/media/2019-uoft-news-outdated-understanding.jpg
   tags: [psychopathy]
 
@@ -446,9 +447,9 @@
   outlet: "UTM News"
   url: https://www.utm.utoronto.ca/main-news/revisiting-psychopath-test-new-research-gives-diagnosis-failing-grade
   summary: >-
-    Charismatic, callous, criminal—the very mention of the word “psychopath” calls to mind
-    fictional and real-life monsters like Hannibal Lecter, Charles Manson or a predatory
-    executive in a pinstriped suit. Psychopathy is one of the most…
+    Larsen's review of Canadian research on the Hare Psychopathy Checklist-Revised, “the
+    psychopath test,” gives the diagnosis a failing grade: commonly held theories about
+    psychopathy have little scientific support.
   image: /images/media/2019-utm-news-psychopath-test.jpg
   tags: [psychopathy]
 
@@ -468,8 +469,9 @@
   outlet: "The Etobicoke Guardian"
   url: https://www.toronto.com/news-story/9599422-buyer-beware-how-to-protect-yourself-from-fraud/
   summary: >-
-    Incidents of fraud in Canada are up nearly 20 per cent from 2017. While there is no one
-    profile for scammers, experts say people can protect themselves by doing
+    In an article on protecting yourself from fraud, Larsen explains that there is no single
+    psychological profile of a con artist, and that trust and confirmation biases are what
+    make ordinary people vulnerable.
   image: /images/media/2019-etobicoke-guardian-fraud.jpg
   tags: []
 
