@@ -1,0 +1,22 @@
+# The letter-request form: https://letters.rasmusrosenberg.com
+# Submissions are encrypted in the student's browser; this Worker stores only ciphertext in KV
+# until the dashboard on Rasmus's laptop collects and deletes them. The fetch token is a secret
+# (wrangler secret put FETCH_TOKEN), never in this file.
+name = "letters-intake"
+main = "src/worker.ts"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+routes = [{ pattern = "letters.rasmusrosenberg.com", custom_domain = true }]
+
+[[kv_namespaces]]
+binding = "SUBMISSIONS"
+id = "8d80eec8a1824a96b59bfa8e33cf017b"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.client.js", "**/*.css"]
+fallthrough = true
+
+[observability]
+enabled = false

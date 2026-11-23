@@ -126,7 +126,15 @@ async function toolsMeta() {
   $('#tools-meta').textContent = `${tools.length} tool${tools.length === 1 ? '' : 's'}${pending ? `; ${pending} with changes not yet published` : ''}.`;
 }
 
+// ---------- letters of recommendation: this year's count on the tile
+async function lettersMeta() {
+  const o = await api('letters');
+  const y = o.years.find((x) => x.year === String(new Date().getFullYear()));
+  $('#letters-meta').textContent = `${o.students.length} students. This year: ${y?.letters ?? 0} letters for ${y?.students ?? 0} students${o.drafts ? `; ${o.drafts} in draft` : ''}.`;
+}
+
 setStatus('');
 toolsMeta();
+lettersMeta().catch(() => {});
 refresh();
 setInterval(refresh, 10000);

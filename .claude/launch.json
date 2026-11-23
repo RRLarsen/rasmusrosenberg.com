@@ -4,20 +4,59 @@
     {
       "name": "site",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--", "--port", "4321"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "4321"
+      ],
       "port": 4321
     },
     {
       "name": "dashboard",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dashboard"],
+      "runtimeArgs": [
+        "run",
+        "dashboard"
+      ],
       "port": 4400
     },
     {
       "name": "design-mockups",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "4323", "--directory", "design"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4323",
+        "--directory",
+        "design"
+      ],
       "port": 4323
+    },
+    {
+      "name": "letters-intake",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "workers/letters-intake"
+      ],
+      "port": 8787
+    },
+    {
+      "name": "dashboard-test",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "CV_APP_PORT=4402",
+        "CV_APP_NO_OPEN=1",
+        "node",
+        "--disable-warning=ExperimentalWarning",
+        "scripts/cv-app/server.ts"
+      ],
+      "port": 4402,
+      "autoPort": false
     }
   ]
 }

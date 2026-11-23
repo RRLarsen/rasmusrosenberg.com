@@ -15,6 +15,8 @@ import { lookup, knownIndex, keysOf, LookupError } from './lookup.ts';
 import * as inbox from './inbox.ts';
 import * as scholar from './scholar.ts';
 import * as edtools from './tools.ts';
+import * as letters from './letters.ts';
+import * as lettersIntake from './letters-intake.ts';
 
 const ROOT = process.cwd();
 const DATA = join(ROOT, 'data');
@@ -447,7 +449,9 @@ createServer(async (req, res) => {
     if (parts[0] !== 'api') {
       if (url.pathname === '/pdf/public') return sendFile(res, join(ROOT, 'public', 'rasmus-rosenberg-larsen-cv.pdf'));
       if (url.pathname === '/pdf/private') return sendFile(res, join(ROOT, 'private', 'rasmus-rosenberg-larsen-cv-private.pdf'));
-      const pages: Record<string, string> = { '/': 'dashboard.html', '/cv': 'index.html', '/cv/': 'index.html', '/website': 'index.html', '/website/': 'index.html', '/edtools': 'edtools.html', '/edtools/': 'edtools.html' };
+      // letters of recommendation: PDFs and uploads in a student's private folder
+      if (parts[0] === 'letters-file') return letters.serveFile(res, parts.slice(1));
+      const pages: Record<string, string> = { '/': 'dashboard.html', '/cv': 'index.html', '/cv/': 'index.html', '/website': 'index.html', '/website/': 'index.html', '/edtools': 'edtools.html', '/edtools/': 'edtools.html', '/letters': 'letters.html', '/letters/': 'letters.html' };
       const file = pages[url.pathname] ?? url.pathname.slice(1);
       if (file.includes('..')) return json(res, 400, { error: 'Bad path' });
       // pdf.js, for the PDF preview (so links in the CV open in a new tab)
@@ -463,6 +467,7 @@ createServer(async (req, res) => {
     }
 
     const [, what, id, key] = parts;
+    if (what === 'letters') return letters.handle(req, res, parts);
     if (what === 'config' && req.method === 'GET') {
       const tags = (parse(readFileSync(fileOf('tags'), 'utf8')) ?? []).map((t: any) => ({ id: t.id, label: t.label }));
       const pubs = (parse(readFileSync(fileOf('publications'), 'utf8')) ?? []).map((p: any) => ({ id: p.id, label: `${p.title} (${String(p.date ?? p.stage ?? '').slice(0, 4)})` }));
@@ -581,6 +586,10 @@ createServer(async (req, res) => {
           ? { level: 'info', title: sch.message, detail: `Checked ${new Date(sch.at).toLocaleDateString('en-CA')}.`, href: '/website#W.4' }
           : { level: 'error', title: 'Google Scholar figures could not be updated', detail: sch.message, action: 'scholar' });
       }
+      // letter requests from the online form
+      const intake = lettersIntake.readState();
+      if (intake.error) notes.push({ level: 'error', title: 'Letter requests could not be collected', detail: intake.error, href: '/letters' });
+      for (const r of intake.received.filter((x) => !x.seen)) notes.push({ level: 'action', title: `Letter request from ${r.name}`, detail: `${r.isNew ? 'New student' : 'Returning student'} · ${r.at.slice(0, 10)}${r.files ? ` · ${r.files} file${r.files > 1 ? 's' : ''}` : ''}`, href: `/letters#s/${encodeURIComponent(r.student)}` });
       for (const x of box.items) notes.push({ level: 'info', title: x.title, detail: `New ${x.kind === 'publication' ? 'publication' : 'media mention'} · ${x.sources.join(', ')}${x.date ? ` · ${x.date}` : ''}`, href: `/cv#inbox:${encodeURIComponent(x.key)}` });
       return json(res, 200, {
         name: parse(readFileSync(fileOf('profile'), 'utf8')).name,
@@ -710,6 +719,8 @@ createServer(async (req, res) => {
   const weekly = () => {
     if (scholar.isDue()) scholar.update().then((r) => { console.log(r.message); if (r.ok) rebuild(); });
     if (inbox.isStale()) inbox.check().catch(() => {});
+    // letter requests from the online form: every hour while the dashboard runs
+    if (lettersIntake.configured()) lettersIntake.check().then((r) => { if (r.arrived) console.log(r.message); }).catch(() => {});
   };
   weekly();
   setInterval(weekly, 3600 * 1000);

@@ -1,0 +1,18 @@
+{
+  "name": "letters-intake",
+  "private": true,
+  "type": "module",
+  "description": "The letter-of-recommendation request form at letters.rasmusrosenberg.com. Encrypts in the browser; stores ciphertext only.",
+  "scripts": {
+    "config": "cd ../.. && node --disable-warning=ExperimentalWarning scripts/letters/intake-build.ts",
+    "dev": "npm run config && wrangler dev --port 8787",
+    "deploy": "npm run config && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.166.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261119.1": true
+  }
+}
