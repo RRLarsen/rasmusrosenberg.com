@@ -29,48 +29,59 @@
       <ul class="notes" id="notes"></ul>
     </aside>
 
-    <main class="tiles" aria-label="Tools">
-      <section class="tile">
-        <h2><a href="/cv">CV Builder</a></h2>
-        <p>Publications, talks, teaching, service, and the rest of your CV. Quick add by DOI, ISBN, or web address.</p>
-        <p class="meta" id="cv-meta"></p>
-        <div class="actions">
-          <a class="primary button" href="/cv">Open CV Builder</a>
-          <a class="ghost" href="/pdf/public" target="_blank" rel="noopener">Public version</a>
-          <a class="ghost" href="/pdf/private" target="_blank" rel="noopener">Private version</a>
-        </div>
-        <p class="meta" id="build-meta"></p>
-      </section>
+    <main class="tile-groups">
+      <section class="tile-group" aria-labelledby="g-site">
+        <h2 class="group-h" id="g-site">Website and CV</h2>
+        <div class="tiles">
+          <section class="tile">
+            <h3><a href="/website">Website Editor</a></h3>
+            <p>Page introductions, home page quotes, biographies, expertise, educational resources, and Scholar figures.</p>
+            <p class="meta">The book, publications, and media are edited in the CV Builder.</p>
+            <p class="meta" id="preview-meta"></p>
+            <div class="actions">
+              <a class="primary button" href="/website">Open Website Editor</a>
+              <button type="button" class="ghost" id="open-site">Open Website</button>
+            </div>
+          </section>
 
-      <section class="tile" id="tools">
-        <h2><a href="/edtools">Educational Tools</a></h2>
-        <p>Small web tools for teaching, such as the Exam Timer. Each is published at its own address and listed on the website’s Tools page.</p>
-        <p class="meta" id="tools-meta"></p>
-        <div class="actions">
-          <a class="primary button" href="/edtools">Open Educational Tools</a>
-        </div>
-      </section>
-
-      <section class="tile">
-        <h2><a href="/letters">Letters of Recommendation</a></h2>
-        <p>Every student you write for: their requests, the letters, and where each was sent. Private: kept on this computer only.</p>
-        <p class="meta" id="letters-meta"></p>
-        <div class="actions">
-          <a class="primary button" href="/letters">Open Letters</a>
-          <a class="ghost" href="/letters#new">New request</a>
-          <a class="ghost" href="/letters#templates">Templates</a>
+          <section class="tile">
+            <h3><a href="/cv">CV Builder</a></h3>
+            <p>Publications, talks, teaching, service, and the rest of your CV. Quick add by DOI, ISBN, or web address.</p>
+            <p class="meta" id="cv-meta"></p>
+            <p class="meta" id="build-meta"></p>
+            <div class="actions">
+              <a class="primary button" href="/cv">Open CV Builder</a>
+              <a class="ghost" href="/pdf/public" target="_blank" rel="noopener">Public version</a>
+              <a class="ghost" href="/pdf/private" target="_blank" rel="noopener">Private version</a>
+            </div>
+          </section>
         </div>
       </section>
 
-      <section class="tile">
-        <h2><a href="/website">Website Editor</a></h2>
-        <p>Page introductions, home page quotes, biographies, expertise, educational resources, and Scholar figures.</p>
-        <p class="meta">The book, publications, and media are edited in the CV Builder.</p>
-        <div class="actions">
-          <a class="primary button" href="/website">Open Website Editor</a>
-          <button type="button" class="ghost" id="open-site">Open Website</button>
+      <section class="tile-group" aria-labelledby="g-tools">
+        <h2 class="group-h" id="g-tools">Tools and Apps</h2>
+        <div class="tiles">
+          <section class="tile" id="tools">
+            <h3><a href="/edtools">Educational Tools</a></h3>
+            <p>Small web tools for teaching, such as the Exam Timer. Each is published at its own address and listed on the website’s Tools page.</p>
+            <p class="meta" id="tools-meta"></p>
+            <div class="actions">
+              <a class="primary button" href="/edtools">Open Educational Tools</a>
+            </div>
+          </section>
+
+          <section class="tile">
+            <h3><a href="/letters">Letters of Recommendation</a></h3>
+            <p>Every student you write for: their requests, the letters, and where each was sent. Private: kept on this computer only.</p>
+            <p class="meta" id="letters-meta"></p>
+            <div class="actions">
+              <a class="primary button" href="/letters">Open Letters</a>
+              <a class="ghost" href="/letters#new">New request</a>
+              <a class="ghost" href="/letters#templates">Templates</a>
+              <button type="button" class="ghost" id="copy-reply" title="Copy your standard reply to letter requests, with the link to the request form">Copy email</button>
+            </div>
+          </section>
         </div>
-        <p class="meta" id="preview-meta"></p>
       </section>
     </main>
   </div>

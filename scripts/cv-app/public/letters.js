@@ -198,6 +198,26 @@ async function studentPage(id) {
   // intakes
   const keyLabel = Object.fromEntries(config.questions.map((q) => [q.name, q.label]));
   const show = (v) => (Array.isArray(v) ? v.map((r) => Object.values(r).filter(Boolean).join(' · ')).join('\n') : String(v ?? ''));
+  // tidy text as students typed it: no stray spaces, line breaks kept only between paragraphs or list lines
+  const tidy = (t) => String(t ?? '').replace(/\r/g, '').split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  const kindLabel = Object.fromEntries((config.experienceKinds ?? []).map((k) => [k.id, k.label]));
+  const purposeName = Object.fromEntries(config.purposes.map((p) => [p.id, p.label.replace(/ \(.*\)$/, '')]));
+  /** one answer for display: list answers (experience, programs, courses) as tidy entries */
+  const answerNode = (k, v) => {
+    if (!Array.isArray(v)) return tidy(v);
+    return el('ul', { class: 'ans-items' }, v.map((r) => {
+      if (k === 'experience') return el('li', {},
+        el('div', { class: 'ans-head' }, el('strong', { text: [tidy(r.role), tidy(r.organization)].filter(Boolean).join(', ') || '(no title)' }),
+          r.dates ? el('span', { class: 'ans-meta', text: tidy(r.dates) }) : null, r.kind ? el('span', { class: 'chip', text: kindLabel[r.kind] ?? r.kind }) : null),
+        r.description ? el('div', { class: 'ans-desc', text: tidy(r.description) }) : null);
+      if (k === 'applications') return el('li', {},
+        el('div', { class: 'ans-head' }, el('strong', { text: tidy(r.institution) || '(no institution)' }), r.program ? el('span', { text: tidy(r.program) }) : null,
+          r.type ? el('span', { class: 'chip', text: purposeName[r.type] ?? r.type }) : null, r.deadline ? el('span', { class: 'ans-meta', text: `deadline ${tidy(r.deadline)}` }) : null));
+      if (k === 'courses') return el('li', {},
+        el('div', { class: 'ans-head' }, el('strong', { text: tidy(r.code) }), r.term ? el('span', { text: tidy(r.term) }) : null, r.grade ? el('span', { class: 'ans-meta', text: tidy(r.grade) }) : null));
+      return el('li', { text: Object.values(r).filter(Boolean).map(tidy).join(' · ') });
+    }));
+  };
   const changedKeys = latest && previous ? Object.keys({ ...latest.answers, ...previous.answers }).filter((k) => JSON.stringify(latest.answers[k] ?? '') !== JSON.stringify(previous.answers[k] ?? '')) : [];
   const fileInput = el('input', { type: 'file', multiple: true, onchange: async (e) => {
     for (const f of e.target.files) {
@@ -212,7 +232,7 @@ async function studentPage(id) {
       el('summary', {}, `${fmtDate(it.received)} · ${{ form: 'online form', manual: 'entered by hand', import: 'imported' }[it.source] ?? it.source}`,
         i === 0 && changedKeys.length ? el('span', { class: 'chip new', style: 'margin-left:.5rem', text: `changed: ${changedKeys.map((k) => keyLabel[k] ?? k).slice(0, 4).join(', ')}${changedKeys.length > 4 ? '…' : ''}` }) : null),
       el('dl', { class: 'answers' }, Object.entries(it.answers).filter(([, v]) => show(v).trim()).map(([k, v]) => [
-        el('dt', { text: keyLabel[k] ?? k }), el('dd', { class: i === 0 && changedKeys.includes(k) ? 'changed' : '', text: show(v) })])))),
+        el('dt', { text: keyLabel[k] ?? k }), el('dd', { class: i === 0 && changedKeys.includes(k) ? 'changed' : '' }, answerNode(k, v))])))),
     el('h3', { style: 'margin-top:1rem', text: 'Files' }),
     files.length ? el('ul', { class: 'files' }, files.map((f) => el('li', {}, el('a', { href: `/letters-file/${encodeURIComponent(s.id)}/files/${encodeURIComponent(f)}`, target: '_blank', rel: 'noopener' }, f)))) : el('p', { class: 'help', text: 'No files yet.' }),
     el('label', { class: 'field' }, el('span', { text: 'Add files (CV, transcript, statement)' }), fileInput));
@@ -224,7 +244,7 @@ async function studentPage(id) {
       el('h1', { style: 'margin:0 auto 0 0', text: `${s.preferred || s.first} ${s.last}` }),
       el('button', { type: 'button', class: 'ghost', onclick: () => api(`/student/${encodeURIComponent(s.id)}/open`, { method: 'POST' }) }, 'Open folder'),
       el('button', { type: 'button', class: 'ghost', onclick: async () => { if (dirty && !(await save())) return; await api(`/student/${encodeURIComponent(s.id)}/letter`, { method: 'POST' }); route(); } }, 'New letter')),
-    el('div', { class: 'cols' }, details, intakes),
+    el('div', { class: 'stack' }, details, intakes),
     ...(letters.length ? letters : [el('p', { class: 'help', text: 'No letters yet.' })]),
     el('div', { class: 'savebar' }, saveState, el('button', { type: 'button', class: 'primary', onclick: () => save().catch(fail) }, 'Save')));
 }

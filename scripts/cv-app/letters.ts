@@ -235,7 +235,7 @@ export async function makePdf(id: string, letterId: string, dest: number | 'gene
   };
   mkdirSync(BUILD, { recursive: true });
   writeFileSync(join(BUILD, 'letter.json'), JSON.stringify(model));
-  const what = d ? [d.institution, d.program].filter(Boolean).map((x) => safeName(x!)).join('-') : 'Letter';
+  const what = d ? [d.institution, d.program].filter(Boolean).map((x) => safeName(x!.replace(/^the\s+/i, ''))).join('-') : 'Letter';
   const base = `${folderOf(s)}_${what || 'Letter'}_${date}`;
   let file = `${base}.pdf`, n = 2;
   while (existsSync(join(dirOf(id), file))) file = `${base}_v${n++}.pdf`;
@@ -329,6 +329,14 @@ export async function handle(req: IncomingMessage, res: ServerResponse, parts: s
       const { textOf, parseQuestionnaire } = await import('./letters-parse.ts');
       try { return json(res, 200, { ok: true, ...parseQuestionnaire(textOf(String(body.name ?? ''), Buffer.from(m[1], 'base64'))) }); }
       catch (e: any) { return json(res, 200, { ok: false, error: e.message }); }
+    }
+    // the standard reply to students (private/letters/standard-reply.txt), for "Copy email";
+    // a "Subject:" line at the top is left out, since a reply keeps the student's subject
+    if (what === 'standard-reply' && req.method === 'GET') {
+      const f = join(LETTERS, 'standard-reply.txt');
+      if (!existsSync(f)) return json(res, 200, { ok: false, error: 'No standard reply yet: add private/letters/standard-reply.txt.' });
+      const text = readFileSync(f, 'utf8').replace(/^\s*Subject:[^\n]*\n+/i, '').trim();
+      return json(res, 200, { ok: true, text });
     }
     // templates: list (with defaults and fill-ins), save, reset, preview with a made-up student
     if (what === 'templates') {

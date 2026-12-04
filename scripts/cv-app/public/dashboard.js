@@ -136,5 +136,31 @@ async function lettersMeta() {
 setStatus('');
 toolsMeta();
 lettersMeta().catch(() => {});
+
+// Copy email: the standard reply to letter requests, ready to paste. The text is loaded in
+// advance, because browsers only allow copying directly inside the click.
+let reply = null;
+const loadReply = () => api('letters/standard-reply').then((r) => { reply = r; }).catch(() => {});
+loadReply();
+function copyText(text) {
+  // the older way, for browsers that refuse the clipboard API here
+  const area = Object.assign(document.createElement('textarea'), { value: text });
+  area.setAttribute('readonly', '');
+  area.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.append(area);
+  area.select();
+  const ok = document.execCommand('copy');
+  area.remove();
+  return ok;
+}
+$('#copy-reply').addEventListener('click', () => {
+  if (!reply) { setStatus('The standard reply is still loading; try again in a moment.', 'error'); loadReply(); return; }
+  if (!reply.ok) { setStatus(reply.error, 'error'); return; }
+  const done = () => setStatus('Standard reply copied. Paste it into your email and replace [first name].');
+  const fallback = () => (copyText(reply.text) ? done() : setStatus('Your browser blocked copying. Open private/letters/standard-reply.txt instead.', 'error'));
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(reply.text).then(done, fallback); else fallback();
+  loadReply(); // pick up any edits to the file for next time
+});
+
 refresh();
 setInterval(refresh, 10000);

@@ -10,6 +10,9 @@
 .card { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
 @media (max-width: 1000px) { .cols { grid-template-columns: 1fr; } }
+/* a student's page: details, then requests received, one under the other at full width */
+.stack { display: grid; gap: 1rem; margin-bottom: 1rem; }
+.stack > .card { margin-bottom: 0; min-width: 0; }
 
 /* tables */
 table.lt { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
@@ -69,7 +72,14 @@ details.intake { border-top: 1px solid var(--rule); padding: 0.5rem 0; }
 details.intake summary { cursor: pointer; font-size: 0.9rem; }
 dl.answers { display: grid; grid-template-columns: 12rem 1fr; gap: 0.3rem 1rem; font-size: 0.84rem; margin: 0.6rem 0 0.2rem; }
 dl.answers dt { color: var(--muted); }
-dl.answers dd { margin: 0; white-space: pre-wrap; }
+dl.answers dd { margin: 0; white-space: pre-line; min-width: 0; overflow-wrap: anywhere; }
+/* list answers (experience, programs, courses): one tidy entry each */
+ul.ans-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; white-space: normal; }
+ul.ans-items li { padding-left: 0.7rem; border-left: 2px solid var(--rule); }
+.ans-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; }
+.ans-head .chip { margin: 0; }
+.ans-meta { color: var(--muted); }
+.ans-desc { margin-top: 0.15rem; color: var(--ink); line-height: 1.45; white-space: pre-line; }
 dl.answers dd.changed { background: #fff6d6; }
 .files { list-style: none; padding: 0; margin: 0.4rem 0; font-size: 0.86rem; }
 .files li { padding: 0.15rem 0; }
