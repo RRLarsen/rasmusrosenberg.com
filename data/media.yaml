@@ -2,6 +2,21 @@
 # summary and image (a thumbnail in public/images/media/) are shown on the Media page.
 # Thumbnails and most summaries come from each link's own preview data (its og:image and og:description).
 
+- id: 2026-business-talk-psychopathy-unmasked
+  status: published
+  type: podcast
+  date: 2026-12-02
+  title: "*Psychopathy Unmasked*: Why the ‘dangerous psychopath’ myth is scientifically flawed"
+  outlet: "Business Talk with Deepak Bhatt"
+  url: https://www.youtube.com/watch?v=1iJjYPk7rPI
+  summary: >-
+    In episode 544, Larsen explains why decades of research have not shown psychopathy to be
+    a distinct condition, why the idea of a dangerous 1% driving most violent crime does not
+    fit the evidence, and where the PCL-R falls short in forensic practice.
+  image: /images/media/2026-business-talk-psychopathy-unmasked.jpg
+  publication: psychopathy-unmasked
+  tags: [psychopathy]
+
 - id: 2025-psychopathy-unmasked
   status: published
   type: interview
