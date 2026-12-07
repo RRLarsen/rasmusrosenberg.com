@@ -319,7 +319,7 @@ async function review(id, roundN) {
   const latest = vs.at(-1);
   const sym = { block: '✗', warn: '!', ok: '✓' };
   const checklist = el('div', { class: 'checklist' }, el('strong', { text: 'Before closing' }),
-    el('ul', {}, rd.check.map((x) => el('li', { class: x.level }, el('span', { class: 'sym', text: sym[x.level] }), x.item))));
+    el('ul', {}, (rd.check ?? []).map((x) => el('li', { class: x.level }, el('span', { class: 'sym', text: sym[x.level] }), x.item))));
   const versionBox = latest ? el('div', { class: 'box final' },
     el('div', { class: 'box-head' }, el('h3', { text: `Final version ${latest.v}${latest.saved ? ` · ${latest.saved}` : ''}${latest.source ? ` · from ${latest.source === 'claude-code' ? 'Claude Code' : latest.source}` : ''}` }),
       el('div', { class: 'lt-actions', style: 'margin:0' }, fileLink(latest.file, 'Open file'),
@@ -335,7 +335,7 @@ async function review(id, roundN) {
       el('label', {}, submitted, 'Submitted'), subErr),
     !rd.draft.authors.md && !rd.draft.editor.md && !ro ? cmdRow('draft', 'Claude Code drafts both parts from your notes and triage, in your style; or write them here with Edit.') : null,
     rd.open_placeholders.length ? el('div', { class: 'placeholders' }, el('strong', { text: 'Still open: ' }), rd.open_placeholders.join(' · ')) : null,
-    ro ? null : checklist,
+    ro || !rd.check ? null : checklist,
     versionBox,
     latest
       ? el('details', { class: 'report' }, el('summary', { text: 'Working drafts' }), el('div', { class: 'boxes', style: 'margin-top:0.5rem' }, box('editor', 'To the editor'), box('authors', 'Comments to the authors')))
@@ -384,7 +384,7 @@ async function route() {
     const m = h.match(/^r\/([^/]+)(?:\/(\d+))?$/);
     if (m) return await review(m[1], m[2] ? Number(m[2]) : null);
     return await overview();
-  } catch (e) { fail(e); }
+  } catch (e) { fail(e); console.error(e); }
 }
 
 drawWordmark();

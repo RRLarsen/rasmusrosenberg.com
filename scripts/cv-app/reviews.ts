@@ -14,12 +14,18 @@ import { pathToFileURL } from 'node:url';
 export const HOME = process.env.REVIEWS_JOURNAL ?? join(homedir(), 'Projects', 'reviews-journal');
 const LIB = join(HOME, 'scripts', 'lib', 'reviews.mjs');
 
+// The library is imported again whenever one of its files changes, so changes made in the
+// reviews project (e.g. from Claude Code) apply without restarting the dashboard.
 let lib: any;
+let libStamp = '';
 export const available = () => existsSync(LIB);
 async function R() {
-  if (!lib) {
-    if (!available()) throw Object.assign(new Error(`The reviews project was not found at ${HOME}.`), { status: 500 });
-    lib = await import(pathToFileURL(LIB).href);
+  if (!available()) throw Object.assign(new Error(`The reviews project was not found at ${HOME}.`), { status: 500 });
+  const stamp = ['reviews.mjs', 'text.mjs'].map((f) => { try { return statSync(join(HOME, 'scripts', 'lib', f)).mtimeMs; } catch { return 0; } }).join('-');
+  if (!lib || stamp !== libStamp) {
+    // text.mjs is imported by reviews.mjs; a fresh copy of reviews.mjs with a query string picks up its own changes
+    lib = await import(`${pathToFileURL(LIB).href}?v=${stamp}`);
+    libStamp = stamp;
   }
   return lib;
 }
