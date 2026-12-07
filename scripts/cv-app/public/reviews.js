@@ -29,6 +29,7 @@ const api = async (path, opts = {}) => {
 const setStatus = (text, kind = '') => { $('#status').textContent = text; $('#status').className = `status ${kind}`; };
 const fail = (err) => setStatus(err.message ?? String(err), 'error');
 const fmtDate = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric' }) : '');
+const placementLabel = { issue: 'Separate issue', 'in-text': 'In the main text (optional)', editor: 'Editor note only' };
 const decisionLabel = { undecided: 'Undecided', accept: 'Accept', 'minor-revision': 'Minor revision', 'major-revision': 'Major revision', reject: 'Reject' };
 const readFile = (file) => new Promise((resolve, reject) => { const fr = new FileReader(); fr.onload = () => resolve({ name: file.name, data: fr.result }); fr.onerror = reject; fr.readAsDataURL(file); });
 const copy = async (text, what) => { try { await navigator.clipboard.writeText(text); setStatus(`Copied ${what}.`); } catch { setStatus('Your browser blocked copying.', 'error'); } };
@@ -221,7 +222,11 @@ async function review(id, roundN) {
     el('ul', { class: 'materials' }, rd.materials.map((m) => el('li', {}, el('span', { class: 'chip', text: m.kind }), ' ', fileLink(`materials/${m.file}`, m.file),
       m.pages ? el('span', { class: 'help', text: ` · ${m.pages} pages` }) : null,
       m.text ? [' · ', fileLink(m.text, 'extracted text')] : null,
-      m.scanned ? el('span', { class: 'err', text: ' · no text layer: needs OCR' }) : null))),
+      m.scanned ? el('span', { class: 'err', text: ' · no text layer: needs OCR' }) : null,
+      m.integrity_flags ? el('span', { class: 'chip due', text: `${m.integrity_flags} integrity flag${m.integrity_flags > 1 ? 's' : ''}` }) : null))),
+    rd.integrity?.length ? el('div', { class: 'placeholders integrity' }, el('strong', { text: 'Integrity scan (on this computer): ' }),
+      'text a reader would not see, or that addresses reviewers or AI. Per COPE, tell the editor.',
+      el('ul', {}, rd.integrity.map((x) => el('li', {}, `p. ${x.page ?? '?'} · ${x.kind}: `, el('q', { text: x.text.slice(0, 240) }))))) : null,
     ro ? null : el('div', { class: 'row-actions' }, addFile, kind, el('button', { type: 'button', class: 'ghost', onclick: async () => {
       if (!addFile.files[0]) return setStatus('Choose a file first.', 'error');
       setStatus('Adding…'); await save('/material', { file: await readFile(addFile.files[0]), kind: kind.value }, 'File added; text extracted on this computer.', 'POST'); reload();
@@ -252,8 +257,10 @@ async function review(id, roundN) {
       el('option', { value: '', text: '–', selected: p.keep == null }), el('option', { value: 'keep', text: 'Keep', selected: p.keep === true }), el('option', { value: 'drop', text: 'Drop', selected: p.keep === false }));
     const title = el('input', { value: p.title, disabled: ro || !/^R\d+$/.test(p.id), oninput: () => { p.title = title.value; markDirty(); } });
     const wording = el('textarea', { value: p.my_wording ?? '', readonly: ro, oninput: () => { p.my_wording = wording.value; markDirty(); } });
+    const place = el('select', { disabled: ro || p.keep === false, title: 'Where the point goes in the review', onchange: () => { p.placement = place.value; markDirty(); } },
+      Object.entries(placementLabel).map(([k, v]) => el('option', { value: k, text: v, selected: (p.placement ?? 'issue') === k })));
     return el('tr', { class: p.keep === true ? 'keep' : p.keep === false ? 'drop' : '' },
-      el('td', { text: p.id }), el('td', {}, title, p.status ? el('span', { class: 'chip', text: p.status.replace('_', ' ') }) : null), el('td', {}, sel), el('td', {}, wording),
+      el('td', { text: p.id }), el('td', {}, title, p.status ? el('span', { class: 'chip', text: p.status.replace('_', ' ') }) : null), el('td', {}, sel), el('td', {}, place), el('td', {}, wording),
       ro || !/^R\d+$/.test(p.id) ? el('td') : el('td', {}, el('button', { type: 'button', class: 'ghost small', title: 'Remove this point', onclick: () => { points.splice(i, 1); markDirty(); drawTriage(); } }, '×')));
   }));
   drawTriage();
@@ -261,9 +268,9 @@ async function review(id, roundN) {
   const triage = el('section', { class: 'card triage' },
     el('h2', {}, 'Triage', el('span', { class: 'hint', text: 'Keep only what is critical; usually three. Your own points are R1, R2 …' })),
     rd.triage === null && !points.length && !current ? el('p', { class: 'empty', text: 'No triage in this round.' }) :
-      el('table', { class: 'lt' }, el('thead', {}, el('tr', {}, ...['', 'Point', 'Keep?', 'How I would put it', ''].map((h) => el('th', { text: h })))), triageBody),
+      el('table', { class: 'lt' }, el('thead', {}, el('tr', {}, ...['', 'Point', 'Keep?', 'Where', 'How I would put it', ''].map((h) => el('th', { text: h })))), triageBody),
     ro ? null : el('div', { class: 'row-actions' },
-      el('button', { type: 'button', class: 'ghost', onclick: () => { const k = Math.max(0, ...points.filter((p) => /^R\d+$/.test(p.id)).map((p) => Number(p.id.slice(1)))) + 1; points.push({ id: `R${k}`, title: '', keep: true, my_wording: '' }); markDirty(); drawTriage(); } }, 'Add my own point'),
+      el('button', { type: 'button', class: 'ghost', onclick: () => { const k = Math.max(0, ...points.filter((p) => /^R\d+$/.test(p.id)).map((p) => Number(p.id.slice(1)))) + 1; points.push({ id: `R${k}`, title: '', keep: true, placement: 'issue', my_wording: '' }); markDirty(); drawTriage(); } }, 'Add my own point'),
       el('button', { type: 'button', class: 'primary', onclick: async () => { await save('/triage', { points }, `Triage saved: ${kept()} point${kept() === 1 ? '' : 's'} kept.`); if (kept() > 6) setStatus(`${kept()} points kept: are they all critical?`, 'error'); } }, 'Save triage')));
 
   // the review: decision, submitted, two boxes
@@ -306,7 +313,21 @@ async function review(id, roundN) {
     show('text');
     return b;
   };
-  const finalFile = el('input', { type: 'file', accept: '.docx,.doc,.pdf,.rtf,.txt' });
+  const finalFile = el('input', { type: 'file', accept: '.docx,.doc,.pdf,.rtf,.txt,.md' });
+  const finalNote = el('input', { class: 'search', placeholder: 'What changed (optional)', style: 'min-width:14rem' });
+  const vs = rd.versions ?? [];
+  const latest = vs.at(-1);
+  const sym = { block: '✗', warn: '!', ok: '✓' };
+  const checklist = el('div', { class: 'checklist' }, el('strong', { text: 'Before closing' }),
+    el('ul', {}, rd.check.map((x) => el('li', { class: x.level }, el('span', { class: 'sym', text: sym[x.level] }), x.item))));
+  const versionBox = latest ? el('div', { class: 'box final' },
+    el('div', { class: 'box-head' }, el('h3', { text: `Final version ${latest.v}${latest.saved ? ` · ${latest.saved}` : ''}${latest.source ? ` · from ${latest.source === 'claude-code' ? 'Claude Code' : latest.source}` : ''}` }),
+      el('div', { class: 'lt-actions', style: 'margin:0' }, fileLink(latest.file, 'Open file'),
+        el('button', { type: 'button', class: 'ghost small', disabled: !latest.content, onclick: () => copy(latest.content, `final version ${latest.v}`) }, 'Copy'))),
+    el('div', { class: 'box-body' }, latest.note ? el('p', { class: 'help', text: latest.note }) : null,
+      latest.content ? el('pre', { class: 'plain', text: latest.content }) : el('p', { class: 'empty', text: 'No text could be read from this file; open it.' })),
+    vs.length > 1 ? el('details', { class: 'report', style: 'padding:0 1rem 0.75rem' }, el('summary', { text: `Earlier versions (${vs.length - 1})` }),
+      el('ul', {}, vs.slice(0, -1).reverse().map((v) => el('li', {}, fileLink(v.file, `Version ${v.v}`), ` · ${v.saved ?? ''}${v.note ? ` · ${v.note}` : ''}`)))) : null) : null;
   const reviewCard = el('section', { class: 'card' },
     el('h2', {}, 'Review', el('span', { class: 'hint', text: 'Stays a draft until you decide.' })),
     el('div', { class: 'decide' },
@@ -314,14 +335,21 @@ async function review(id, roundN) {
       el('label', {}, submitted, 'Submitted'), subErr),
     !rd.draft.authors.md && !rd.draft.editor.md && !ro ? cmdRow('draft', 'Claude Code drafts both parts from your notes and triage, in your style; or write them here with Edit.') : null,
     rd.open_placeholders.length ? el('div', { class: 'placeholders' }, el('strong', { text: 'Still open: ' }), rd.open_placeholders.join(' · ')) : null,
-    el('div', { class: 'boxes', style: 'margin-top:0.75rem' }, box('editor', 'To the editor'), box('authors', 'Comments to the authors')),
-    el('div', { class: 'row-actions' },
-      el('span', { class: 'help', text: 'Final formatted version (e.g. Word):' }),
-      rd.final.length ? rd.final.map((f) => fileLink(`final/${f}`, f)) : el('span', { class: 'help', text: 'none' }),
-      ro ? null : [finalFile, el('button', { type: 'button', class: 'ghost', onclick: async () => {
+    ro ? null : checklist,
+    versionBox,
+    latest
+      ? el('details', { class: 'report' }, el('summary', { text: 'Working drafts' }), el('div', { class: 'boxes', style: 'margin-top:0.5rem' }, box('editor', 'To the editor'), box('authors', 'Comments to the authors')))
+      : el('div', { class: 'boxes', style: 'margin-top:0.75rem' }, box('editor', 'To the editor'), box('authors', 'Comments to the authors')),
+    ro ? null : el('div', { class: 'row-actions' },
+      el('span', { class: 'help', text: `New final version (e.g. Word)${vs.length ? `; ${vs.length} saved so far` : ''}:` }),
+      finalFile, finalNote, el('button', { type: 'button', class: 'ghost', onclick: async () => {
         if (!finalFile.files[0]) return setStatus('Choose the file first.', 'error');
-        await save('/final', { file: await readFile(finalFile.files[0]) }, 'Final version kept.', 'POST'); reload();
-      } }, 'Upload final')]));
+        const j = await save('/final', { file: await readFile(finalFile.files[0]), note: finalNote.value }, '', 'POST');
+        afterRoute = [`Saved as final version ${j.v}.`]; reload();
+      } }, 'Save as new version'),
+      rd.draft.authors.md ? el('button', { type: 'button', class: 'ghost', title: 'Save the current drafts as a new final version', onclick: async () => {
+        const j = await save('/final', { fromDraft: true, note: finalNote.value }, '', 'POST'); afterRoute = [`Drafts saved as final version ${j.v}.`]; reload();
+      } }, 'Save drafts as version') : null));
 
   // next round
   let nextRound = null;
@@ -340,6 +368,7 @@ async function review(id, roundN) {
   }
 
   $('#main').replaceChildren(head, tabs ?? '', ro ? el('p', { class: 'readonly-note', text: 'An earlier round: read only.' }) : '', details, materials, notesCard, council, triage, reviewCard, nextRound ?? '');
+  if (afterRoute) { setStatus(...afterRoute); afterRoute = null; }
 }
 
 // ---------- routing

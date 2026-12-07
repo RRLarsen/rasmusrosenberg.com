@@ -3,7 +3,8 @@
 // also used from Claude Code (/referee). This module serves it to the dashboard (/reviews).
 // Everything stays on this computer: manuscripts and reviews are confidential, never uploaded.
 // The AI council and drafting run in Claude Code; here he uploads, writes notes, triages,
-// edits the drafts, sets the decision and marks the review submitted.
+// edits the drafts, keeps final versions (the newest is shown), sees the closing check, sets the
+// decision and marks the review submitted.
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { readFileSync, writeFileSync, existsSync, statSync, mkdtempSync, rmSync } from 'node:fs';
 import { join, extname, basename } from 'node:path';
@@ -128,8 +129,9 @@ export async function handle(req: IncomingMessage, res: ServerResponse, parts: s
         try { return json(res, 200, { ok: true, ...(await L.addMaterial(r, up.paths[0], b.kind || 'supplement')) }); } finally { up.done(); }
       }
       if (sub === 'final' && req.method === 'POST') {
+        if (b.fromDraft) return json(res, 200, { ok: true, ...(await L.addVersion(r, null, { note: String(b.note ?? ''), source: 'tile', fromDraft: true })) });
         const up = staged([b.file]);
-        try { L.addFinal(r, up.paths[0]); return json(res, 200, { ok: true }); } finally { up.done(); }
+        try { return json(res, 200, { ok: true, ...(await L.addVersion(r, up.paths[0], { note: String(b.note ?? ''), source: 'tile' })) }); } finally { up.done(); }
       }
       if (sub === 'round' && req.method === 'POST') {
         const up = staged([b.manuscript, b.response, ...(b.others ?? [])].filter(Boolean));

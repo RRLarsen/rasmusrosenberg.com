@@ -52,3 +52,15 @@ details.report > summary { cursor: pointer; color: var(--link); font-size: 0.9re
 .cmd { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin: 0.5rem 0; }
 .cmd code { background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 0.3rem 0.5rem; font-size: 0.82rem; }
 .lt-main .materials li { margin-bottom: 0.25rem; }
+/* closing check and final versions */
+.checklist { margin: 0 0 0.75rem; padding: 0.6rem 0.8rem; border: 1px solid var(--rule); border-radius: 6px; background: white; font-size: 0.88rem; }
+.checklist ul { list-style: none; margin: 0.35rem 0 0; padding: 0; }
+.checklist li { display: flex; gap: 0.5rem; padding: 0.1rem 0; }
+.checklist .sym { width: 1rem; text-align: center; font-weight: 700; }
+.checklist li.block { color: var(--error); }
+.checklist li.warn .sym { color: #7a5d00; }
+.checklist li.ok { color: var(--ok); }
+.box.final { border-color: var(--deep); border-width: 2px; margin-bottom: 0.75rem; }
+.integrity { border-left-color: var(--error); background: #fff3f0; margin-top: 0.6rem; }
+.integrity ul { margin: 0.35rem 0 0 1.1rem; padding: 0; }
+.triage select { max-width: 12rem; }
