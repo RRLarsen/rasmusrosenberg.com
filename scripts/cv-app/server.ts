@@ -17,6 +17,7 @@ import * as scholar from './scholar.ts';
 import * as edtools from './tools.ts';
 import * as letters from './letters.ts';
 import * as lettersIntake from './letters-intake.ts';
+import * as reviews from './reviews.ts';
 
 const ROOT = process.cwd();
 const DATA = join(ROOT, 'data');
@@ -451,7 +452,9 @@ createServer(async (req, res) => {
       if (url.pathname === '/pdf/private') return sendFile(res, join(ROOT, 'private', 'rasmus-rosenberg-larsen-cv-private.pdf'));
       // letters of recommendation: PDFs and uploads in a student's private folder
       if (parts[0] === 'letters-file') return letters.serveFile(res, parts.slice(1));
-      const pages: Record<string, string> = { '/': 'dashboard.html', '/cv': 'index.html', '/cv/': 'index.html', '/website': 'index.html', '/website/': 'index.html', '/edtools': 'edtools.html', '/edtools/': 'edtools.html', '/letters': 'letters.html', '/letters/': 'letters.html' };
+      // journal reviews: manuscripts and review files in ~/Projects/reviews-journal
+      if (parts[0] === 'reviews-file') return reviews.serveFile(res, parts.slice(1));
+      const pages: Record<string, string> = { '/': 'dashboard.html', '/cv': 'index.html', '/cv/': 'index.html', '/website': 'index.html', '/website/': 'index.html', '/edtools': 'edtools.html', '/edtools/': 'edtools.html', '/letters': 'letters.html', '/letters/': 'letters.html', '/reviews': 'reviews.html', '/reviews/': 'reviews.html' };
       const file = pages[url.pathname] ?? url.pathname.slice(1);
       if (file.includes('..')) return json(res, 400, { error: 'Bad path' });
       // pdf.js, for the PDF preview (so links in the CV open in a new tab)
@@ -468,6 +471,7 @@ createServer(async (req, res) => {
 
     const [, what, id, key] = parts;
     if (what === 'letters') return letters.handle(req, res, parts);
+    if (what === 'reviews') return reviews.handle(req, res, parts);
     if (what === 'config' && req.method === 'GET') {
       const tags = (parse(readFileSync(fileOf('tags'), 'utf8')) ?? []).map((t: any) => ({ id: t.id, label: t.label }));
       const pubs = (parse(readFileSync(fileOf('publications'), 'utf8')) ?? []).map((p: any) => ({ id: p.id, label: `${p.title} (${String(p.date ?? p.stage ?? '').slice(0, 4)})` }));
@@ -590,6 +594,8 @@ createServer(async (req, res) => {
       const intake = lettersIntake.readState();
       if (intake.error) notes.push({ level: 'error', title: 'Letter requests could not be collected', detail: intake.error, href: '/letters' });
       for (const r of intake.received.filter((x) => !x.seen)) notes.push({ level: 'action', title: `Letter request from ${r.name}`, detail: `${r.isNew ? 'New student' : 'Returning student'} · ${r.at.slice(0, 10)}${r.files ? ` · ${r.files} file${r.files > 1 ? 's' : ''}` : ''}`, href: `/letters#s/${encodeURIComponent(r.student)}` });
+      // journal reviews due within a week (or overdue)
+      for (const n of await reviews.notices().catch(() => [])) notes.push(n);
       for (const x of box.items) notes.push({ level: 'info', title: x.title, detail: `New ${x.kind === 'publication' ? 'publication' : 'media mention'} · ${x.sources.join(', ')}${x.date ? ` · ${x.date}` : ''}`, href: `/cv#inbox:${encodeURIComponent(x.key)}` });
       return json(res, 200, {
         name: parse(readFileSync(fileOf('profile'), 'utf8')).name,

@@ -133,9 +133,20 @@ async function lettersMeta() {
   $('#letters-meta').textContent = `${o.students.length} students. This year: ${y?.letters ?? 0} letters for ${y?.students ?? 0} students${o.drafts ? `; ${o.drafts} in draft` : ''}.`;
 }
 
+// ---------- journal reviews: in progress and the next deadline on the tile
+async function reviewsMeta() {
+  const { reviews } = await api('reviews');
+  const open = reviews.filter((r) => !r.submitted);
+  const next = open.filter((r) => r.deadline).sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
+  const year = String(new Date().getFullYear());
+  const done = reviews.filter((r) => r.submitted && String(r.submitted_on).startsWith(year)).length;
+  $('#reviews-meta').textContent = `${open.length} in progress${next ? `; next due ${new Date(`${next.deadline}T12:00:00`).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })} (${next.id})` : ''}. Submitted this year: ${done}.`;
+}
+
 setStatus('');
 toolsMeta();
 lettersMeta().catch(() => {});
+reviewsMeta().catch(() => {});
 
 // Copy email: the standard reply to letter requests, ready to paste. The text is loaded in
 // advance, because browsers only allow copying directly inside the click.

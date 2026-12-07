@@ -1,0 +1,54 @@
+/* Journal Reviews (/reviews): list, new review (#new), guidelines (#guidelines), a review (#r/<id>). Builds on letters.css. */
+.rv-head { margin-bottom: 1rem; }
+.rv-head .sub { color: var(--muted); font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 0.4rem 0.75rem; align-items: center; }
+.chip.undecided { border-color: #c9a227; color: #7a5d00; }
+.chip.submitted { border-color: var(--ok); color: var(--ok); }
+.chip.due { border-color: var(--error); color: var(--error); }
+.card h2 .hint { font-family: system-ui, sans-serif; font-size: 0.78rem; color: var(--muted); margin-left: 0.5rem; }
+.card-head { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; justify-content: space-between; margin-bottom: 0.5rem; }
+.card-head h2 { margin: 0; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.6rem; }
+textarea.big { width: 100%; min-height: 14rem; padding: 0.6rem 0.7rem; border: 1px solid var(--rule); border-radius: 6px; background: white; font: 0.92rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+textarea.notes { font-family: inherit; font-size: 0.95rem; }
+.readonly-note { color: var(--muted); font-size: 0.8rem; }
+
+/* the two review boxes */
+.boxes { display: grid; gap: 1rem; }
+.box { border: 1px solid var(--rule); border-radius: 8px; background: white; }
+.box-head { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--rule); }
+.box-head h3 { font-size: 0.95rem; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 0.25rem 0.7rem; font-size: 0.8rem; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--deep); color: var(--on-deep); }
+.box-body { padding: 0.75rem 1rem; }
+.box-body pre.plain { margin: 0; white-space: pre-wrap; font: 0.92rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.box-body textarea.big { min-height: 22rem; }
+.md { font-family: Georgia, serif; font-size: 1rem; line-height: 1.6; max-width: 46rem; }
+.md h1, .md h2, .md h3, .md h4 { font-family: Georgia, serif; font-weight: 600; margin: 1.1rem 0 0.4rem; font-size: 1.05rem; }
+.md h1 { font-size: 1.25rem; }
+.md p { margin: 0 0 0.75rem; }
+.md ul, .md ol { margin: 0 0 0.75rem 1.2rem; padding: 0; }
+.md code { font-size: 0.85em; background: var(--paper); padding: 0 0.2rem; border-radius: 3px; }
+.empty { color: var(--muted); font-style: italic; }
+.placeholders { margin: 0.6rem 0 0; padding: 0.5rem 0.75rem; border-left: 3px solid #c9a227; background: #fffbea; font-size: 0.85rem; }
+
+/* decision and submitted */
+.decide { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; margin-bottom: 1rem; }
+.decide label { display: flex; gap: 0.4rem; align-items: center; font-size: 0.9rem; }
+.decide select { padding: 0.3rem 0.5rem; border: 1px solid var(--rule); border-radius: 4px; background: white; }
+.switch { position: relative; width: 2.4rem; height: 1.35rem; appearance: none; background: var(--rule); border-radius: 1rem; cursor: pointer; transition: background .15s; margin: 0; }
+.switch::after { content: ''; position: absolute; top: 0.15rem; left: 0.15rem; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: white; transition: transform .15s; }
+.switch:checked { background: var(--ok); }
+.switch:checked::after { transform: translateX(1.05rem); }
+.err { color: var(--error); font-size: 0.85rem; }
+
+/* triage */
+.triage td textarea { width: 100%; min-height: 2.4rem; padding: 0.3rem 0.4rem; border: 1px solid var(--rule); border-radius: 4px; font-size: 0.85rem; resize: vertical; }
+.triage select { padding: 0.25rem 0.4rem; border: 1px solid var(--rule); border-radius: 4px; background: white; }
+.triage tr.drop td { opacity: 0.55; }
+.triage tr.keep td:first-child { box-shadow: inset 3px 0 0 var(--ok); }
+details.report > summary { cursor: pointer; color: var(--link); font-size: 0.9rem; margin: 0.4rem 0; }
+.cmd { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin: 0.5rem 0; }
+.cmd code { background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 0.3rem 0.5rem; font-size: 0.82rem; }
+.lt-main .materials li { margin-bottom: 0.25rem; }
