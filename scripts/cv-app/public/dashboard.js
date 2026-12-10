@@ -143,8 +143,15 @@ async function reviewsMeta() {
   $('#reviews-meta').textContent = `${open.length} in progress${next ? `; next due ${new Date(`${next.deadline}T12:00:00`).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })} (${next.id})` : ''}. Submitted this year: ${done}.`;
 }
 
+// ---------- courses: the course codes on the tile
+async function coursesMeta() {
+  const { courses } = await api('courses');
+  $('#courses-meta').textContent = `${courses.length} courses: ${courses.map((c) => c.code).join(', ')}.`;
+}
+
 setStatus('');
 toolsMeta();
+coursesMeta().catch(() => {});
 lettersMeta().catch(() => {});
 reviewsMeta().catch(() => {});
 

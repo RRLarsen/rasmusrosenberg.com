@@ -18,6 +18,7 @@ import * as edtools from './tools.ts';
 import * as letters from './letters.ts';
 import * as lettersIntake from './letters-intake.ts';
 import * as reviews from './reviews.ts';
+import * as courses from './courses.ts';
 
 const ROOT = process.cwd();
 const DATA = join(ROOT, 'data');
@@ -454,7 +455,7 @@ createServer(async (req, res) => {
       if (parts[0] === 'letters-file') return letters.serveFile(res, parts.slice(1));
       // journal reviews: manuscripts and review files in ~/Projects/reviews-journal
       if (parts[0] === 'reviews-file') return reviews.serveFile(res, parts.slice(1));
-      const pages: Record<string, string> = { '/': 'dashboard.html', '/cv': 'index.html', '/cv/': 'index.html', '/website': 'index.html', '/website/': 'index.html', '/edtools': 'edtools.html', '/edtools/': 'edtools.html', '/letters': 'letters.html', '/letters/': 'letters.html', '/reviews': 'reviews.html', '/reviews/': 'reviews.html' };
+      const pages: Record<string, string> = { '/': 'dashboard.html', '/cv': 'index.html', '/cv/': 'index.html', '/website': 'index.html', '/website/': 'index.html', '/edtools': 'edtools.html', '/edtools/': 'edtools.html', '/letters': 'letters.html', '/letters/': 'letters.html', '/reviews': 'reviews.html', '/reviews/': 'reviews.html', '/courses': 'courses.html', '/courses/': 'courses.html' };
       const file = pages[url.pathname] ?? url.pathname.slice(1);
       if (file.includes('..')) return json(res, 400, { error: 'Bad path' });
       // pdf.js, for the PDF preview (so links in the CV open in a new tab)
@@ -472,6 +473,7 @@ createServer(async (req, res) => {
     const [, what, id, key] = parts;
     if (what === 'letters') return letters.handle(req, res, parts);
     if (what === 'reviews') return reviews.handle(req, res, parts);
+    if (what === 'courses') return courses.handle(req, res, parts);
     if (what === 'config' && req.method === 'GET') {
       const tags = (parse(readFileSync(fileOf('tags'), 'utf8')) ?? []).map((t: any) => ({ id: t.id, label: t.label }));
       const pubs = (parse(readFileSync(fileOf('publications'), 'utf8')) ?? []).map((p: any) => ({ id: p.id, label: `${p.title} (${String(p.date ?? p.stage ?? '').slice(0, 4)})` }));
