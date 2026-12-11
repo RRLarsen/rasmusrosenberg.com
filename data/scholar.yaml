@@ -2,9 +2,9 @@
 # dashboard refreshes them every Friday (scripts/cv-app/scholar.ts); they can also be
 # edited by hand in the Website Editor. The publication count is taken from data/, not Scholar.
 profile_url: https://scholar.google.com/citations?user=YX6hlhsAAAAJ
-as_of: 2026-12-04
-citations: 403
-h_index: 10
+as_of: 2026-12-11
+citations: 406
+h_index: 11
 i10_index: 12
 citations_per_year:
   "2018": 1
@@ -13,6 +13,6 @@ citations_per_year:
   "2021": 32
   "2022": 45
   "2023": 70
-  "2024": 51
-  "2025": 80
+  "2024": 52
+  "2025": 81
   "2026": 90
